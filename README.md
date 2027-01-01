@@ -1,12 +1,18 @@
-# [Hacker News Blocklist](https://chrome.google.com/webstore/detail/hn-blocklist/cgphkkepnnepcjnjgboihccobkjoecoc)
-While Hacker News is in general a great community, sometimes certain users consistently rub you the wrong way. This extension allows you to avoid long arguments by blocking said users.
+# Hacker News Blocklist
 
-Within comment threads, a new "block" button is added to block a user. Once blocked, all the user's comments are blocked across Hacker News for you. You can unblock users at any time.
+Click **block** beside a Hacker News comment to replace that user's comments with
+`[blocked]` across the site. Click **unblock** to show them again. Submissions
+and replies from other users stay visible.
 
-The blocklist is personal to you and not shared with other users. Blocking applies only to comments, not submissions.
+## Install the userscript
 
-# Installation
-The extension can be installed from the [Chrome store](https://chrome.google.com/webstore/detail/hn-blocklist/cgphkkepnnepcjnjgboihccobkjoecoc?hl=en).
+1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
+2. [Install HN Blocklist](https://raw.githubusercontent.com/morgante/hn_blocklist/master/hn-blocklist.user.js) and confirm the installation in your manager.
+   For a local checkout, paste the contents of [hn-blocklist.user.js](hn-blocklist.user.js) into a new userscript and save it.
+3. Disable the original Chrome extension if installed, then reload Hacker News.
 
-# Screenshot
+Your userscript manager stores your personal blocklist separately from the
+Chrome extension. Existing blocks do not transfer automatically.
+
+## Screenshot
 ![Screenshot](images/screenshot.png)
