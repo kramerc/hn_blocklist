@@ -30,3 +30,7 @@ the `hn_banned` object directly or a storage export containing it.
 
 ## Screenshot
 ![Screenshot](images/screenshot.png)
+
+## Acknowledgments
+
+Originally created by Morgante Pell. Ported to a userscript and extended with blocklist import/export using OpenAI GPT-6.3 Astra via Codex.
