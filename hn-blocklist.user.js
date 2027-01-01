@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HN Blocklist
 // @namespace    https://github.com/morgante/hn_blocklist
-// @version      1.0.0
+// @version      1.1.0
 // @description  Hide comments by selected Hacker News users.
 // @license      MIT
 // @match        https://news.ycombinator.com/*
@@ -10,6 +10,7 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_addValueChangeListener
+// @grant        GM_registerMenuCommand
 // ==/UserScript==
 
 (function () {
@@ -26,6 +27,70 @@
             action.textContent = hidden ? 'unblock' : 'block';
         }
     }
+
+    function save(blocked) {
+        GM_setValue(key, [...blocked]);
+        render(blocked);
+    }
+
+    function exportList() {
+        const json = JSON.stringify(GM_getValue(key, []).sort(), null, 2);
+        const file = new Blob([json], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(file);
+        link.download = 'hn-blocklist.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    }
+
+    function parseList(text) {
+        const data = JSON.parse(text);
+        let names = data;
+        if (!Array.isArray(data)) {
+            // Chrome storage exports may wrap the username map in hn_banned.
+            const records = data?.[key]?.username === key ? data : data?.[key] ?? data;
+            if (!records || typeof records !== 'object' || Array.isArray(records)) {
+                throw new Error('Expected a blocklist.');
+            }
+            names = Object.keys(records);
+            for (const name of names) {
+                const record = records[name];
+                if (record?.username !== name || record.blocked !== true) {
+                    throw new Error('Invalid Chrome blocklist entry.');
+                }
+            }
+        }
+        if (!names.every(name => typeof name === 'string' && /^[a-zA-Z0-9_-]+$/.test(name))) {
+            throw new Error('Invalid username.');
+        }
+        return names;
+    }
+
+    function importList() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json,application/json';
+        input.addEventListener('change', async () => {
+            const file = input.files[0];
+            if (!file) return;
+            let names;
+            try {
+                names = parseList(await file.text());
+            } catch {
+                alert('Could not read a valid HN blocklist JSON file. Your blocklist is unchanged.');
+                return;
+            }
+            const blocked = new Set(GM_getValue(key, []));
+            const previous = blocked.size;
+            for (const name of names) blocked.add(name);
+            save(blocked);
+            alert(`Added ${blocked.size - previous} new blocks. Total blocked: ${blocked.size}.`);
+        });
+        input.click();
+    }
+
+    GM_registerMenuCommand('Import blocklist…', importList);
+    GM_registerMenuCommand('Export blocklist', exportList);
 
     for (const item of document.querySelectorAll('.default')) {
         const header = item.querySelector('.comhead');
@@ -48,8 +113,7 @@
             } else {
                 blocked.add(username);
             }
-            GM_setValue(key, [...blocked]);
-            render(blocked);
+            save(blocked);
         });
         header.append(' | ', action);
         comments.push({ username, body, marker, action });

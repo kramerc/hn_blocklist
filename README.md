@@ -14,5 +14,19 @@ and replies from other users stay visible.
 Your userscript manager stores your personal blocklist separately from the
 Chrome extension. Existing blocks do not transfer automatically.
 
+## Import and export
+
+On any Hacker News page, open your userscript manager's toolbar menu and
+look for the commands under **HN Blocklist**.
+
+- **Export blocklist** downloads `hn-blocklist.json`, a sorted JSON array of
+  usernames such as `["alice", "bob"]`.
+- **Import blocklist…** opens a file picker. Choose a JSON export to add its
+  usernames to your current list. Duplicates are ignored, capitalization is
+  preserved, and invalid files leave your list unchanged.
+
+If you saved the old Chrome extension's storage as JSON, you can also import
+the `hn_banned` object directly or a storage export containing it.
+
 ## Screenshot
 ![Screenshot](images/screenshot.png)
