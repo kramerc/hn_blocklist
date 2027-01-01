@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HN Blocklist
 // @namespace    https://github.com/morgante/hn_blocklist
-// @version      1.1.0
+// @version      1.1.1
 // @description  Hide comments by selected Hacker News users.
 // @license      MIT
 // @match        https://news.ycombinator.com/*
@@ -67,12 +67,25 @@
     }
 
     function importList() {
+        // Firefox doesn't carry user activation from the manager's menu to the page.
+        const dialog = document.createElement('dialog');
+        dialog.setAttribute('aria-label', 'Import HN blocklist');
+        const label = document.createElement('label');
+        label.textContent = 'Choose a JSON file to add users to your HN blocklist.';
         const input = document.createElement('input');
         input.type = 'file';
         input.accept = '.json,application/json';
+        label.append(document.createElement('br'), input);
+        const cancel = document.createElement('button');
+        cancel.textContent = 'Cancel';
+        cancel.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', () => dialog.remove());
+        dialog.append(label, cancel);
+
         input.addEventListener('change', async () => {
             const file = input.files[0];
             if (!file) return;
+            dialog.close();
             let names;
             try {
                 names = parseList(await file.text());
@@ -86,7 +99,8 @@
             save(blocked);
             alert(`Added ${blocked.size - previous} new blocks. Total blocked: ${blocked.size}.`);
         });
-        input.click();
+        document.body.append(dialog);
+        dialog.showModal();
     }
 
     GM_registerMenuCommand('Import blocklist…', importList);

@@ -21,7 +21,8 @@ look for the commands under **HN Blocklist**.
 
 - **Export blocklist** downloads `hn-blocklist.json`, a sorted JSON array of
   usernames such as `["alice", "bob"]`.
-- **Import blocklist…** opens a file picker. Choose a JSON export to add its
+- **Import blocklist…** opens a dialog on the page. Click the file selector
+  and choose a JSON export to add its
   usernames to your current list. Duplicates are ignored, capitalization is
   preserved, and invalid files leave your list unchanged.
 
